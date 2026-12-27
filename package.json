@@ -1,0 +1,76 @@
+{
+  "name": "litellm-typescript",
+  "version": "0.1.0",
+  "description": "Route chat, streaming and embedding requests across model providers with a TypeScript SDK and OpenAI-compatible HTTP gateway.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "litellm",
+    "typescript",
+    "llm",
+    "router",
+    "openai",
+    "ollama",
+    "embeddings",
+    "streaming",
+    "proxy"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./proxy": {
+      "types": "./dist/proxy.d.ts",
+      "default": "./dist/proxy.js"
+    },
+    "./errors": {
+      "types": "./dist/error-catalog.d.ts",
+      "default": "./dist/error-catalog.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "litellm-ts": "./dist/cli.js",
+    "litellm-typescript": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "FEATURES.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.check.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:models": "npm run build && node scripts/models.mjs",
+    "test:package": "node scripts/package.mjs",
+    "format": "prettier --write src test scripts examples package.json tsconfig*.json",
+    "format:check": "prettier --check src test scripts examples package.json tsconfig*.json",
+    "prepack": "npm run build",
+    "test:reference": "npm run build && node scripts/reference.mjs"
+  },
+  "dependencies": {
+    "yaml": ">=2.4"
+  },
+  "devDependencies": {
+    "@ai-sdk/openai-compatible": ">=2",
+    "@types/node": ">=22",
+    "ai": ">=6",
+    "openai": ">=5",
+    "prettier": ">=3",
+    "typescript": ">=5.9",
+    "zod": ">=4"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 108,
+    "trailingComma": "all"
+  }
+}
