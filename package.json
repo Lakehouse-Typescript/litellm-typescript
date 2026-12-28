@@ -6,7 +6,7 @@
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/litellm-typescript.git"
   },
-  "homepage": "https://github.com/Lakehouse-Typescript/litellm-typescript",
+  "homepage": "https://github.com/Lakehouse-Typescript/litellm-typescript#readme",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/litellm-typescript/issues"
   },
@@ -51,7 +51,8 @@
   "files": [
     "dist",
     "examples",
-    "FEATURES.md"
+    "FEATURES.md",
+    "GUIDE.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

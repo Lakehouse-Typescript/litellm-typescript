@@ -2,7 +2,7 @@
 
 Send chat, streaming and embedding requests to multiple model providers from Node.js. Route traffic across deployments, cache responses or expose one HTTP endpoint to your applications. This independent SDK follows [LiteLLM conventions](https://docs.litellm.ai/docs/).
 
-Node.js 22.15+ · [Features](FEATURES.md) · [Apache 2.0](LICENSE)
+Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 

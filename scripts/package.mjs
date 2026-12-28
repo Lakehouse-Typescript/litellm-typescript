@@ -19,7 +19,7 @@ try {
   for (const file of packed.files)
     assert.match(
       file.path,
-      /^(dist\/.+\.(js|d\.ts)|README\.md|FEATURES\.md|LICENSE|package\.json|examples\/.+\.(mjs|yaml))$/,
+      /^(dist\/.+\.(js|d\.ts)|README\.md|FEATURES\.md|GUIDE\.md|LICENSE|package\.json|examples\/.+\.(mjs|yaml))$/,
     );
   await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module', private: true }));
   run('npm', [
@@ -31,7 +31,7 @@ try {
     '@types/node@>=22',
   ]);
   const installed = join(root, 'node_modules', packed.name);
-  for (const name of ['LICENSE', 'FEATURES.md', 'README.md'])
+  for (const name of ['LICENSE', 'FEATURES.md', 'GUIDE.md', 'README.md'])
     assert.ok((await readFile(join(installed, name))).length);
   const bin = join(root, 'node_modules', '.bin', 'litellm-ts');
   assert.equal(run(bin, ['--version']).trim(), packed.version);
