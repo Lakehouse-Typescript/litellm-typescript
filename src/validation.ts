@@ -5,16 +5,17 @@ export function nonempty(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 function tokens(value: unknown) {
-  return Array.isArray(value) && value.length > 0 && value.every((n) => Number.isSafeInteger(n) && n >= 0);
+  if (!Array.isArray(value) || !value.length) return false;
+  for (const id of value) if (!Number.isSafeInteger(id) || id < 0) return false;
+  return true;
 }
 function validInput(value: unknown) {
-  return (
-    typeof value === 'string' ||
-    tokens(value) ||
-    (Array.isArray(value) &&
-      value.length > 0 &&
-      (value.every((v) => typeof v === 'string') || value.every(tokens)))
-  );
+  if (typeof value === 'string') return true;
+  if (!Array.isArray(value) || !value.length) return false;
+  if (typeof value[0] === 'number') return tokens(value);
+  const text = typeof value[0] === 'string';
+  for (const item of value) if (text ? typeof item !== 'string' : !tokens(item)) return false;
+  return true;
 }
 function validPart(p: unknown) {
   return (
@@ -196,6 +197,10 @@ export function validateRequest(op: Operation, value: unknown): asserts value is
       check(nonempty(r.prompt), 'Expected an image prompt.');
       break;
     case 'rerank':
+      check(
+        r.return_documents === undefined || typeof r.return_documents === 'boolean',
+        'Expected return_documents to be a boolean.',
+      );
       check(
         nonempty(r.query) &&
           Array.isArray(r.documents) &&

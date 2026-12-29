@@ -122,14 +122,23 @@ test('breaking a stream cancels the body and closes the request', async () => {
   assert.equal(fetch.calls[0].signal.aborted, true);
 });
 test('timeouts cover provider headers and stream bodies', async (t) => {
+  const received = Promise.withResolvers();
   const endpoint = await fixture(t, ({ body }, res) => {
     if (body.stream) res.write(sse(chunk('first')));
+    else received.resolve();
   });
+  // Advance the deadline only after the loopback request reaches the intended phase.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const base = { ...request, api_base: endpoint.url, timeout: 0.1 };
-  await assert.rejects(completion(base), Timeout);
+  const headers = assert.rejects(completion(base), Timeout);
+  await received.promise;
+  t.mock.timers.tick(100);
+  await headers;
   const output = await completion({ ...base, stream: true });
   assert.equal((await output.next()).value.choices[0].delta.content, 'first');
-  await assert.rejects(output.next(), Timeout);
+  const body = assert.rejects(output.next(), Timeout);
+  t.mock.timers.tick(100);
+  await body;
 });
 test('cancellation preserves its reason and does not retry', async () => {
   const controller = new AbortController();

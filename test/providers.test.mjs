@@ -327,7 +327,8 @@ test('native embeddings preserve indices, dimensions, request count, and float32
       assert.ok(fetch.calls[0].url.endsWith('vector:batchEmbedContents'));
       assert.equal(fetch.calls[0].body.requests[1].outputDimensionality, 2);
     } else assert.equal(result.usage.total_tokens, 7);
-    await assert.rejects(embedding({ model, api_key, fetch, input: [1, 2] }), BadRequestError);
+    if (model.startsWith('gemini'))
+      await assert.rejects(embedding({ model, api_key, fetch, input: [1, 2] }), BadRequestError);
     await assert.rejects(embedding({ model, api_key, fetch, input: ['one'] }), InvalidResponseError);
   }
 });

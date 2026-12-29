@@ -11,6 +11,8 @@ import {
   Router,
   completion,
   embedding,
+  embeddingMatrix,
+  type EmbeddingMatrix,
   textCompletion,
   responses,
   collectStream,
@@ -33,6 +35,11 @@ declare const stream: boolean;
 expectType<Completion | CompletionStream>(await completion({ ...request, stream }));
 const vector = await embedding({ model: 'embed', input: ['a', 'b'] });
 expectType<number[]>(vector.data[0]!.embedding);
+const packed = await sdk.embedding({ model: 'ollama/tiny', input: [[1], [2]], encoding_format: 'base64' });
+expectType<EmbeddingMatrix>(embeddingMatrix(packed));
+expectType<Float32Array>(embeddingMatrix(vector, { out: new Float32Array(8) }).data);
+// @ts-expect-error Float32 output uses one four-byte component per slot.
+embeddingMatrix(packed, { out: new Uint8Array(8) });
 expectType<string>(
   (await sdk.embeddings.create({ model: 'embed', input: 'a', encoding_format: 'base64' })).data[0]!
     .embedding,

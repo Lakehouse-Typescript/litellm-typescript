@@ -105,6 +105,15 @@ function endpoint(provider: Provider, req: RequestOptions) {
 }
 
 function prepare(op: Operation, req: ModelRequest, provider: Provider, model: string, root: string): Plan {
+  if (provider === 'ollama' && op === 'embedding' && 'input' in req) {
+    // Ollama accepts pretokenized batches on the compatible endpoint.
+    const versioned = root.endsWith('/v1');
+    if (versioned || (Array.isArray(req.input) && typeof req.input[0] !== 'string')) {
+      const plan = openAI(op, model, req);
+      if (!versioned) plan.path = 'v1/' + plan.path;
+      return plan;
+    }
+  }
   if (provider === 'ollama' || provider === 'gemini' || provider === 'anthropic') {
     if (op === 'embedding' && provider !== 'anthropic') {
       return (provider === 'ollama' ? ollamaEmbedding : geminiEmbedding)(model, req as EmbeddingRequest);

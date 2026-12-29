@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { vectorEncoder } from '../vectors.js';
 import { BadRequestError, check, expectResponse, isObject } from '../errors.js';
 import type {
   AssistantMessage,
@@ -76,26 +77,6 @@ export function textInputs(req: EmbeddingRequest): readonly string[] {
   );
   return inputs as readonly string[];
 }
-export function encodeVector(vector: unknown, base64: boolean): string | number[] {
-  if (typeof vector === 'string') {
-    const bytes = Buffer.from(vector, 'base64');
-    expectResponse(
-      bytes.length > 0 && bytes.length % 4 === 0 && bytes.toString('base64') === vector,
-      'Invalid base64 embedding.',
-    );
-    if (base64) return vector;
-    vector = Array.from({ length: bytes.length / 4 }, (_, i) => bytes.readFloatLE(i * 4));
-  }
-  expectResponse(
-    Array.isArray(vector) && vector.length && vector.every(Number.isFinite),
-    'Invalid embedding vector.',
-  );
-  if (!base64) return vector as number[];
-  const bytes = Buffer.allocUnsafe(vector.length * 4);
-  vector.forEach((x, i) => bytes.writeFloatLE(x, i * 4));
-  return bytes.toString('base64');
-}
-
 export function embeddings(
   model: string,
   req: EmbeddingRequest,
@@ -106,8 +87,9 @@ export function embeddings(
     Array.isArray(vectors) && vectors.length === textInputs(req).length,
     'Expected one embedding per input.',
   );
+  const encode = vectorEncoder(req.encoding_format === 'base64', req.dimensions);
   const data = vectors.map((v: unknown, index: number) => {
-    const embedding = encodeVector(v, req.encoding_format === 'base64');
+    const embedding = encode(v);
     return { object: 'embedding' as const, index, embedding };
   });
   const prompt_tokens = count(inputTokens);

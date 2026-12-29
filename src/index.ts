@@ -1,4 +1,5 @@
 export type * from './types.js';
+export { embeddingMatrix, type EmbeddingMatrix } from './vectors.js';
 export {
   LiteLLM,
   completion,

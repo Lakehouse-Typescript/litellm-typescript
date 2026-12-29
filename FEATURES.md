@@ -50,7 +50,30 @@ console.log(result.data.map(row => row.embedding.length));
 console.log(completionCost(result, { input_cost_per_token: 0, output_cost_per_token: 0 }));
 ```
 
-`encoding_format: 'base64'` returns base64 strings. The default is an array of numbers for each input. Native embedding adapters accept text. OpenAI-compatible endpoints can also accept token ID arrays.
+`encoding_format: 'base64'` returns little-endian float32 bytes as base64 strings. The default is an array of numbers for each input. Ollama accepts text through `/api/embed` and token IDs through `/v1/embeddings` on compatible servers. Choose an Ollama API root ending in `/v1` to send both input forms through the compatible route.
+
+### Send embeddings to a vector index
+
+`embeddingMatrix` places each vector at its original input index, including results delivered out of order. It accepts numeric and base64 rows, validates their dimensions and finite values, and packs the batch into one row-major `Float32Array`.
+
+```ts
+import { embedding, embeddingMatrix } from 'litellm-typescript';
+
+const result = await embedding({
+  model: 'vllm/encoder',
+  input: ['printed receipt', 'return label'],
+  encoding_format: 'base64',
+});
+const { data, rows, dimensions } = embeddingMatrix(result);
+for (let i = 0; i < rows; i++) {
+  const vector = data.subarray(i * dimensions, (i + 1) * dimensions);
+  console.log(i, vector.length);
+}
+```
+
+To reuse storage, pass `embeddingMatrix(result, { out })` with a `Float32Array` of exactly `rows * dimensions` elements. A subarray works too. Validation completes before any writes. Copy a row with `slice` if it should outlive the next batch.
+
+For reranking, set `return_documents: false` to retrieve scores and source indices while keeping the original documents in your application. The client checks the result count, index range, uniqueness and finite scores.
 
 ## Streaming and batching
 

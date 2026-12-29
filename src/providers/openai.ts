@@ -1,6 +1,7 @@
 import { expectResponse, isObject, InvalidResponseError } from '../errors.js';
-import type { JsonObject, ModelRequest, ModelResult, Operation } from '../types.js';
-import { encodeVector, records, type Plan } from './common.js';
+import type { EmbeddingRequest, JsonObject, ModelRequest, ModelResult, Operation } from '../types.js';
+import { vectorEncoder } from '../vectors.js';
+import { records, type Plan } from './common.js';
 
 export const paths: Record<Operation, string> = {
   chat: 'chat/completions',
@@ -35,7 +36,6 @@ function validate(op: Operation, data: JsonObject, stream: boolean): ModelResult
       records(data.data);
       break;
     case 'moderation':
-    case 'rerank':
       records(data.results);
       break;
   }
@@ -68,24 +68,48 @@ export function openAI(op: Operation, model: string, req: ModelRequest, azureVer
     path,
     body: { ...payload, model },
     parse(data) {
+      if (op === 'rerank' && 'documents' in req) {
+        const results = records(data.results);
+        const seen = new Set<number>();
+        expectResponse(results.length <= (req.top_n ?? req.documents.length), 'Too many rerank results.');
+        for (const row of results) {
+          const index = row.index;
+          expectResponse(
+            typeof index === 'number' &&
+              Number.isSafeInteger(index) &&
+              index >= 0 &&
+              index < req.documents.length &&
+              !seen.has(index) &&
+              Number.isFinite(row.relevance_score),
+            'Invalid rerank result.',
+          );
+          seen.add(index);
+          if (req.return_documents === false) delete row.document;
+        }
+        return data as ModelResult;
+      }
       if (op === 'embedding' && 'input' in req) {
         const input = req.input;
         const size = Array.isArray(input) && typeof input[0] !== 'number' ? input.length : 1;
         const items = records(data.data);
-        expectResponse(
-          items.length === size &&
-            new Set(items.map((d) => d.index)).size === size &&
-            items.every(
-              (d) =>
-                typeof d.index === 'number' &&
-                Number.isSafeInteger(d.index) &&
-                d.index >= 0 &&
-                d.index < size,
-            ),
-          'Expected one embedding per input.',
-        );
-        const base64 = 'encoding_format' in req && req.encoding_format === 'base64';
-        for (const item of items) item.embedding = encodeVector(item.embedding, base64);
+        const message = 'Expected one embedding per input.';
+        expectResponse(items.length === size, message);
+        const seen = new Uint8Array(size);
+        const request = req as EmbeddingRequest;
+        const encode = vectorEncoder(request.encoding_format === 'base64', request.dimensions);
+        for (const item of items) {
+          const index = item.index;
+          expectResponse(
+            typeof index === 'number' &&
+              Number.isInteger(index) &&
+              index >= 0 &&
+              index < size &&
+              !seen[index],
+            message,
+          );
+          seen[index] = 1;
+          item.embedding = encode(item.embedding);
+        }
         data.model ??= model;
       }
       return validate(op, data, false);

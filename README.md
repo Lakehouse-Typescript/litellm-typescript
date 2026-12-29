@@ -1,12 +1,12 @@
-# LiteLLM TypeScript — LLM routing and an OpenAI-compatible gateway
+# LiteLLM TypeScript
 
-Send chat, streaming and embedding requests to multiple model providers from Node.js. Route traffic across deployments, cache responses or expose one HTTP endpoint to your applications. This independent SDK follows [LiteLLM conventions](https://docs.litellm.ai/docs/).
+Give your Node.js app one API for chat and embeddings across model providers. Route requests, stream replies and cache results, or serve an OpenAI-compatible HTTP endpoint. This independent SDK follows [LiteLLM conventions](https://docs.litellm.ai/docs/).
 
 Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
-Run two offline examples from the checkout.
+Try routing and caching with local sample replies. Start in the repository root.
 
 ```sh
 npm ci
@@ -15,11 +15,12 @@ node examples/router.mjs
 node examples/gateway.mjs
 ```
 
-The [router](examples/router.mjs) sends a request to a backup deployment and serves the repeat request from cache. Look for `Paris` and `travel cache_hit`. The [gateway](examples/gateway.mjs) starts a local HTTP listener, prints character and word counts for two phrases, then closes it.
+- The [router](examples/router.mjs) gets `Paris` from the backup deployment. On the second request, `travel cache_hit` confirms that the router reused the reply.
+- The [gateway](examples/gateway.mjs) uses a temporary HTTP endpoint to return character and word counts for two phrases, then shuts down.
 
 ## Ask a model
 
-With Ollama serving `qwen2.5:0.5b` locally, save this as `chat.mjs` in the built checkout and run `node chat.mjs`. The model prefix selects the provider.
+With Ollama running locally and `qwen2.5:0.5b` available, save this as `chat.mjs` in the repository root and run `node chat.mjs`. The `ollama_chat/` prefix routes the request to Ollama.
 
 ```ts
 import { completion } from 'litellm-typescript';
