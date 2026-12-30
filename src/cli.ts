@@ -9,7 +9,10 @@ import { loadConfig, startProxy, type ProxyOptions } from './proxy.js';
 import { Router } from './router.js';
 import { nonempty } from './validation.js';
 
-const help = `Usage: litellm-ts <command> [options]
+const invokedName = process.argv[1]?.split(/[\\/]/).pop();
+const cliName = invokedName === 'litellm-typescript' ? invokedName : 'litellm-ts';
+
+const help = `Usage: ${cliName} <command> [options]
 
   serve --config FILE                      Start a configured gateway
   serve --model PROVIDER/MODEL             Serve a single model
@@ -27,7 +30,7 @@ const help = `Usage: litellm-ts <command> [options]
   --version, -v        Show the installed version
 
 Example:
-  litellm-ts check --config ./config.yaml
+  ${cliName} check --config ./config.yaml
 
 Set LITELLM_MASTER_KEY for gateway authentication. For a custom API root,
 set LITELLM_API_KEY to send an upstream bearer key. Chat and embed read
@@ -110,7 +113,7 @@ async function main() {
 main().catch((e) => {
   if (e instanceof Error && 'code' in e && e.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {
     const message = e.message.split('. To specify a positional argument')[0];
-    console.error(`litellm-ts: ${message}\nRun litellm-ts --help for usage.`);
+    console.error(`${cliName}: ${message}\nRun ${cliName} --help for usage.`);
   } else {
     console.error(
       e instanceof LiteLLMError && e.upstream
