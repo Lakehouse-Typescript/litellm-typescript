@@ -63,7 +63,10 @@
     "format": "prettier --write src test scripts examples package.json tsconfig*.json",
     "format:check": "prettier --check src test scripts examples package.json tsconfig*.json",
     "prepack": "npm run build",
-    "test:reference": "npm run build && node scripts/reference.mjs"
+    "test:reference": "npm run build && node scripts/reference.mjs",
+    "lint": "node scripts/lint.mjs",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix"
   },
   "dependencies": {
     "yaml": ">=2.4"
@@ -73,6 +76,7 @@
     "@types/node": ">=22",
     "ai": ">=6",
     "openai": ">=5",
+    "oxlint": ">=1.95.0",
     "prettier": ">=3",
     "typescript": ">=5.9",
     "zod": ">=4"
