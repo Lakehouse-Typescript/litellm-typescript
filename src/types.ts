@@ -62,12 +62,42 @@ export interface Usage {
   completion_tokens_details?: { reasoning_tokens?: number };
 }
 
+export interface TokenScore {
+  token: string;
+  bytes?: number[] | null;
+  logprob: number;
+}
+export interface ChatTokenLogprob extends TokenScore {
+  top_logprobs: TokenScore[];
+}
+export interface ChatLogprobs {
+  content?: ChatTokenLogprob[] | null;
+  refusal?: ChatTokenLogprob[] | null;
+}
+export interface TextLogprobs {
+  tokens?: string[];
+  token_logprobs?: (number | null)[];
+  top_logprobs?: (Record<string, number> | null)[];
+  text_offset?: number[];
+}
+interface ChoiceMetadata {
+  index: number;
+  finish_reason: string | null;
+  stop_reason?: string | number | null;
+  token_ids?: number[];
+  prompt_token_ids?: number[];
+}
+interface ChatChoice extends ChoiceMetadata {
+  logprobs?: ChatLogprobs | null;
+}
+
 export interface Completion {
   id: string;
   object: 'chat.completion';
   created: number;
   model: string;
-  choices: { index: number; message: AssistantMessage; finish_reason: string | null; logprobs?: unknown }[];
+  choices: (ChatChoice & { message: AssistantMessage })[];
+  prompt_token_ids?: number[];
   usage?: Usage;
 }
 export interface Delta {
@@ -88,14 +118,17 @@ export interface CompletionChunk {
   object: 'chat.completion.chunk';
   created: number;
   model: string;
-  choices: { index: number; delta: Delta; finish_reason: string | null; logprobs?: unknown }[];
+  choices: (ChatChoice & { delta: Delta })[];
+  prompt_token_ids?: number[];
   usage?: Usage | null;
 }
 export type CompletionStream = AsyncGenerator<CompletionChunk, void, unknown>;
 
 interface GenerationOptions extends RequestOptions {
   stream?: boolean;
-  stream_options?: { include_usage?: boolean };
+  stream_options?: { include_usage?: boolean; continuous_usage_stats?: boolean };
+  /** Request prompt and output token IDs from compatible servers such as vLLM. */
+  return_token_ids?: boolean;
   temperature?: number;
   max_tokens?: number;
   top_p?: number;
@@ -142,6 +175,7 @@ export interface TextCompletionRequest extends GenerationOptions {
   prompt: string | readonly string[] | readonly number[] | readonly (readonly number[])[];
   suffix?: string;
   logprobs?: number;
+  response_format?: CompletionRequest['response_format'];
   echo?: boolean;
 }
 export interface TextCompletion {
@@ -149,7 +183,7 @@ export interface TextCompletion {
   object: 'text_completion';
   created: number;
   model: string;
-  choices: { index: number; text: string; finish_reason: string | null; logprobs?: unknown }[];
+  choices: (ChoiceMetadata & { text: string; logprobs?: TextLogprobs | null })[];
   usage?: Usage | null;
 }
 export interface ResponsesRequest extends RequestOptions {

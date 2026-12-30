@@ -105,10 +105,12 @@ function endpoint(provider: Provider, req: RequestOptions) {
 }
 
 function prepare(op: Operation, req: ModelRequest, provider: Provider, model: string, root: string): Plan {
-  if (provider === 'ollama' && op === 'embedding' && 'input' in req) {
-    // Ollama accepts pretokenized batches on the compatible endpoint.
+  if (provider === 'ollama') {
     const versioned = root.endsWith('/v1');
-    if (versioned || (Array.isArray(req.input) && typeof req.input[0] !== 'string')) {
+    // Text completions and pretokenized embeddings use the compatible endpoint.
+    const tokenInput =
+      op === 'embedding' && 'input' in req && Array.isArray(req.input) && typeof req.input[0] !== 'string';
+    if (op === 'text' || tokenInput || (versioned && (op === 'chat' || op === 'embedding'))) {
       const plan = openAI(op, model, req);
       if (!versioned) plan.path = 'v1/' + plan.path;
       return plan;

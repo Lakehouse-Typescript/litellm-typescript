@@ -26,7 +26,7 @@ export {
   ServiceUnavailableError,
 } from './errors.js';
 export { getLLMProvider, providers, type Provider } from './transport.js';
-export { collectStream, streamChunkBuilder } from './stream.js';
+export { collectStream, collectTextStream, streamChunkBuilder } from './stream.js';
 export {
   Router,
   type Deployment,

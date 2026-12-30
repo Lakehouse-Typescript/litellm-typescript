@@ -16,6 +16,7 @@ import {
   textCompletion,
   responses,
   collectStream,
+  collectTextStream,
   streamChunkBuilder,
   batchCompletion,
   completionCost,
@@ -59,6 +60,19 @@ const router = new Router({ model_list: models, routing_strategy: 'least-busy' }
 const chunks = await router.completion({ ...request, stream: true });
 expectType<AsyncIterable<CompletionChunk>>(chunks);
 const response = await collectStream(chunks);
+expectType<number[] | undefined | null>(response.choices[0]?.logprobs?.content?.[0]?.bytes);
+const text = await collectTextStream(
+  await textCompletion({
+    model: 'ollama/tiny',
+    prompt: 'example',
+    response_format: { type: 'json_object' },
+    stream: true,
+    logprobs: 2,
+  }),
+);
+expectType<TextCompletion>(text);
+expectType<number[] | undefined>(text.choices[0]?.logprobs?.text_offset);
+expectType<number[] | undefined>(text.choices[0]?.token_ids);
 expectType<Completion>(streamChunkBuilder([]));
 expectType<Completion>(
   await router.completion({ ...request, messages: [...request.messages, response.choices[0]!.message] }),

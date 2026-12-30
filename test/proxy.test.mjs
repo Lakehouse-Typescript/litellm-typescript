@@ -8,7 +8,10 @@ import { fixture, deployment, answer, chat, messages, totals, chunk, sse } from 
 
 const master = 'local-master';
 const price = { input_cost_per_token: 0.01, output_cost_per_token: 0.02 };
-async function setup(t, { settings = {}, options = {}, handler, params = {}, pricing = price } = {}) {
+async function setup(
+  t,
+  { settings = {}, options = {}, handler, params = {}, pricing = price, basePath = '/v1' } = {},
+) {
   const upstream = await fixture(
     t,
     handler ??
@@ -37,7 +40,7 @@ async function setup(t, { settings = {}, options = {}, handler, params = {}, pri
       deployment(
         name + '-actual',
         name,
-        { api_base: upstream.url + '/v1', api_key: 'private-upstream', ...params },
+        { api_base: upstream.url + basePath, api_key: 'private-upstream', ...params },
         pricing,
       ),
     ),
@@ -263,11 +266,13 @@ general_settings:
 
 test('budgeted keys suspend further requests when native provider usage is missing', async (t) => {
   const { request } = await setup(t, {
+    basePath: '/api',
     params: { model: 'ollama_chat/model' },
     handler: () => ({ message: { role: 'assistant', content: 'hello' }, done: true }),
   });
   const { key } = await (await request('/key/generate', { max_budget: 1 })).json();
   const response = await (await request('/chat/completions', chat, key)).json();
+  assert.equal(response.choices[0].message.content, 'hello');
   assert.equal(response.usage, undefined);
   assert.equal((await (await request('/key/info', undefined, key)).json()).info.unmetered, 1);
   assert.equal((await request('/chat/completions', chat, key)).status, 403);
@@ -361,4 +366,34 @@ test('the Node client consumes text and Responses events through the same gatewa
   assert.equal(parts[0].delta, 'Hello');
   assert.equal(parts[1].response.status, 'completed');
   assert.equal(router.stats()[0].total_tokens, 10);
+});
+
+test('gateway forwards structured text requests and vLLM token IDs', async (t) => {
+  const { request, upstream } = await setup(t, {
+    handler: ({ body }) =>
+      body.messages
+        ? answer(body.model)
+        : {
+            id: 'cmpl',
+            model: body.model,
+            object: 'text_completion',
+            created: 1,
+            choices: [{ index: 0, text: '[]', token_ids: [91, 93], finish_reason: 'stop' }],
+            usage: { prompt_tokens: 1, completion_tokens: 2, total_tokens: 3 },
+          },
+  });
+  const response_format = { type: 'json_schema', json_schema: { name: 'items', schema: { const: [] } } };
+  const text = { model: 'main', prompt: 'hi', return_token_ids: true, response_format, logprobs: 1 };
+  const result = await (await request('/v1/completions', text)).json();
+  assert.deepEqual(result.choices[0].token_ids, [91, 93]);
+  assert.deepEqual(upstream.calls[0].body.response_format, response_format);
+  assert.equal(upstream.calls[0].body.return_token_ids, true);
+  assert.equal((await request('/v1/chat/completions', { ...chat, return_token_ids: true })).status, 200);
+  assert.equal(upstream.calls[1].body.return_token_ids, true);
+  assert.equal((await request('/v1/completions', { ...text, return_token_ids: 'bad' })).status, 400);
+  assert.equal(
+    (await request('/v1/completions', { ...text, response_format: { type: 'bad' } })).status,
+    400,
+  );
+  assert.equal(upstream.calls.length, 2);
 });

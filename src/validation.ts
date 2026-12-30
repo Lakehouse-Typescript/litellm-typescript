@@ -100,7 +100,9 @@ function chat(r: JsonObject) {
     if (choice === 'required' || isObject(choice))
       check(Array.isArray(r.tools) && r.tools.length, 'tool_choice needs tools.');
   }
-  const format = r.response_format;
+}
+
+function responseFormat(format: unknown) {
   if (format !== undefined)
     check(
       isObject(format) &&
@@ -127,9 +129,14 @@ export function validateRequest(op: Operation, value: unknown): asserts value is
       r.stream &&
         isObject(r.stream_options) &&
         (r.stream_options.include_usage === undefined ||
-          typeof r.stream_options.include_usage === 'boolean'),
+          typeof r.stream_options.include_usage === 'boolean') &&
+        (r.stream_options.continuous_usage_stats === undefined ||
+          typeof r.stream_options.continuous_usage_stats === 'boolean'),
       'stream_options requires a streaming request.',
     );
+  if (r.return_token_ids !== undefined) {
+    check(typeof r.return_token_ids === 'boolean', 'return_token_ids must be a boolean.');
+  }
   for (const key of [
     'n',
     'max_tokens',
@@ -167,9 +174,11 @@ export function validateRequest(op: Operation, value: unknown): asserts value is
   switch (op) {
     case 'chat':
       chat(r);
+      responseFormat(r.response_format);
       break;
     case 'text':
       check(validInput(r.prompt), 'Expected a prompt.');
+      responseFormat(r.response_format);
       break;
     case 'embedding':
       check(validInput(r.input), 'Expected embedding text or token IDs.');

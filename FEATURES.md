@@ -31,7 +31,7 @@ The top-level functions, `LiteLLM` client, and `Router` share a request format. 
 | --- | --- | --- |
 | `completion` | `/v1/chat/completions` | OpenAI-compatible, Anthropic, Gemini, Ollama |
 | `embedding` | `/v1/embeddings` | OpenAI-compatible, Gemini, Ollama |
-| `textCompletion` | `/v1/completions` | Compatible text completion servers |
+| `textCompletion` | `/v1/completions` | OpenAI-compatible servers, Ollama |
 | `responses` | `/v1/responses` | Compatible Responses servers |
 | `moderation` | `/v1/moderations` | Compatible moderation servers |
 | `imageGeneration` | `/v1/images/generations` | Compatible image servers |
@@ -77,7 +77,27 @@ For reranking, set `return_documents: false` to retrieve scores and source indic
 
 ## Streaming and batching
 
-`completion`, `textCompletion` and `responses` accept `stream: true`. Chat and text stream choices carry deltas or text. Responses streams carry typed events. `collectStream` consumes a chat stream and merges text, reasoning, refusal and indexed function calls. `streamChunkBuilder` accepts an iterable of collected chat chunks.
+`completion`, `textCompletion` and `responses` accept `stream: true`. Chat and text stream choices carry deltas or text. Responses streams carry typed events. `collectStream` consumes a chat stream and merges text, reasoning, refusal, indexed function calls and token scores. `streamChunkBuilder` accepts an iterable of collected chat chunks.
+
+`collectTextStream` merges text completions by choice index and preserves the provider’s token offsets, sampled log probabilities and alternatives. Both collectors retain usage, token IDs and stop reasons when supplied by the server. For example, a vLLM server can include token IDs with `return_token_ids: true` and report running counts with `stream_options: { include_usage: true, continuous_usage_stats: true }`.
+
+```ts
+import { collectTextStream, textCompletion } from 'litellm-typescript';
+
+const result = await collectTextStream(await textCompletion({
+  model: 'ollama/smollm2:135m',
+  prompt: 'The next station is',
+  stream: true,
+  stream_options: { include_usage: true },
+  max_tokens: 16,
+  logprobs: 2,
+}));
+for (const choice of result.choices) {
+  console.log(choice.text, choice.logprobs?.text_offset);
+}
+```
+
+Ollama text completions use `/v1/completions`. Ollama chat uses `/api/chat` by default, including `logprobs` and `top_logprobs`. An `api_base` ending in `/v1` selects compatible chat and embeddings. Both Ollama routes preserve text part boundaries with a newline. Chat scores retain the original bytes, including tokens that complete a UTF-8 character in a later event.
 
 ```ts
 import { completion, collectStream } from 'litellm-typescript';
