@@ -43,9 +43,24 @@ Set `LITELLM_MASTER_KEY` for the sample gateway, then run `node dist/cli.js chec
 
 [Streaming and provider setup](GUIDE.md#ask-a-model) · [Routing](GUIDE.md#route-across-deployments) · [Run the gateway](GUIDE.md#run-the-gateway) · [Spend controls](GUIDE.md#access-and-spend)
 
+## Run the example locally
+
+From the repository root, run `npm run demo` after installing dependencies to try the [local example](examples/router.mjs). The local fixture routes the request to the backup and serves the next response from cache.
+
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `litellm-ts` CLI.
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `litellm-ts`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+### Test the npm archive
+
+Pack the checkout and install the archive in a temporary project. The final command prints the version of `litellm-ts` from that project.
 
 ```sh
 npm install

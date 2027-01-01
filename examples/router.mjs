@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { Router } from 'litellm-typescript';
 
 // The local fixture gives the primary deployment one busy response.

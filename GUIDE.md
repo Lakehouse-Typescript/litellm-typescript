@@ -1,6 +1,8 @@
 # LiteLLM SDK and gateway guide
 
-[Quick start](README.md) · [Use a local build](#use-a-local-build) · [Ask a model](#ask-a-model) · [Route across deployments](#route-across-deployments) · [Run the gateway](#run-the-gateway) · [Access and spend](#access-and-spend)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
+
+[Use a local build](#use-a-local-build) · [Ask a model](#ask-a-model) · [Route across deployments](#route-across-deployments) · [Run the gateway](#run-the-gateway) · [Access and spend](#access-and-spend)
 
 ## Use a local build
 

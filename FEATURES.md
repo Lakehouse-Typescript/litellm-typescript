@@ -1,6 +1,10 @@
 # Provider and gateway reference
 
-[Quick start](README.md) · [Examples](examples) · [LiteLLM routing conventions](https://docs.litellm.ai/docs/routing) · [Configuration reference](https://docs.litellm.ai/docs/proxy/configs)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
+[Providers](#providers) · [Calls and endpoints](#calls-and-endpoints) · [Streaming and batching](#streaming-and-batching) · [Routing and reliability](#routing-and-reliability) · [Access and accounting](#access-and-accounting) · [Error handling](#error-handling)
+
+[Examples](examples) · [LiteLLM routing conventions](https://docs.litellm.ai/docs/routing) · [Configuration reference](https://docs.litellm.ai/docs/proxy/configs)
 
 ## Providers
 
