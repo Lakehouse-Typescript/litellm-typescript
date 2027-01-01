@@ -185,4 +185,4 @@ With `general_settings.database_path` and a master key, one gateway process owns
 
 ## Error handling
 
-SDK failures extend `LiteLLMError` and expose `status`, `code`, `retryable` and optional `retryAfterMs`. Caller cancellation propagates the signal's reason. The gateway returns JSON error objects before streaming starts and an SSE error event for interrupted streams. Provider error details stay on the server.
+SDK errors extend `LiteLLMError` and expose `status`, `code`, `retryable` and optional `retryAfterMs`. Caller cancellation propagates the signal's reason. The gateway returns JSON error objects before streaming starts and an SSE error event for interrupted streams. Provider error details stay on the server.
