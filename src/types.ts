@@ -80,14 +80,14 @@ export interface TextLogprobs {
   top_logprobs?: (Record<string, number> | null)[];
   text_offset?: number[];
 }
-interface ChoiceMetadata {
+export interface ChoiceMetadata {
   index: number;
   finish_reason: string | null;
   stop_reason?: string | number | null;
   token_ids?: number[];
   prompt_token_ids?: number[];
 }
-interface ChatChoice extends ChoiceMetadata {
+export interface ChatChoice extends ChoiceMetadata {
   logprobs?: ChatLogprobs | null;
 }
 

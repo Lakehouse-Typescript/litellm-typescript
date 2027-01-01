@@ -2,7 +2,7 @@
 
 Give your Node.js app one API for chat and embeddings across model providers. Route requests, stream replies and cache results, or serve an OpenAI-compatible HTTP endpoint. This independent SDK follows [LiteLLM conventions](https://docs.litellm.ai/docs/).
 
-Node.js 22.15+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.15+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/litellm-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -42,3 +42,15 @@ After `npm run build`, use `node dist/cli.js --help` for options or `node dist/c
 Set `LITELLM_MASTER_KEY` for the sample gateway, then run `node dist/cli.js check --config examples/gateway.yaml`. The check lists `chat` and `search`. The [streaming example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/independent-packages.md#stream-a-chat-response) compares the reply on both sides of a proxy.
 
 [Streaming and provider setup](GUIDE.md#ask-a-model) · [Routing](GUIDE.md#route-across-deployments) · [Run the gateway](GUIDE.md#run-the-gateway) · [Spend controls](GUIDE.md#access-and-spend)
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `litellm-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/litellm-ts" --version
+```

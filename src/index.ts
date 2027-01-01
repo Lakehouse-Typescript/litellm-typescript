@@ -35,6 +35,7 @@ export {
   type RoutingEvent,
   type RoutingStrategy,
   type Fallbacks,
+  type RouteContext,
 } from './router.js';
 export { costPerToken, completionCost, getUsage, type Pricing } from './usage.js';
 export {
