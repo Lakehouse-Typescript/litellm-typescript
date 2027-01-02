@@ -1,4 +1,4 @@
-# LiteLLM TypeScript
+# LiteLLM TypeScript - Route chat and embeddings across model providers
 
 Give your Node.js app one API for chat and embeddings across model providers. Route requests, stream replies and cache results, or serve an OpenAI-compatible HTTP endpoint. This independent SDK follows [LiteLLM conventions](https://docs.litellm.ai/docs/).
 
